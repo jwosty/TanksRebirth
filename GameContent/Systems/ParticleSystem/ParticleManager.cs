@@ -70,14 +70,19 @@ public class ParticleManager
         if (renderInReverseOrder) {
             for (int i = CurrentParticles.Count - 1; i >= 0; i--)
             {
-                CurrentParticles[i]?.Render();
+                RenderParticle(CurrentParticles[i]);
             }
         }
         else {
             for (int i = 0; i < CurrentParticles.Count; i++)
             {
-                CurrentParticles[i]?.Render();
+                RenderParticle(CurrentParticles[i]);
             }
+        }
+
+        void RenderParticle(Particle? p)
+        {
+            p?.Render();
         }
     }
 
