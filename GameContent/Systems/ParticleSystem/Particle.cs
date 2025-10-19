@@ -178,8 +178,10 @@ public class Particle
         //TankGame.SpriteRenderer.End();
         //TankGame.SpriteRenderer.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
     }
+
+    public RenderMode RenderMode => RenderMode.SpriteBatch; //IsText ? RenderMode.SpriteBatch : RenderMode.SpriteBatch3D;
     
-    public RenderMode RenderMode => IsText ? RenderMode.SpriteBatch : RenderMode.SpriteBatch3D;
+    void DoNothing() {}
     
     internal void Render()
     {
@@ -205,34 +207,37 @@ public class Particle
         if (!IsIn2DSpace)
         {
             if (Model is null) {
-                // EffectHandle.World = world;
-                // EffectHandle.Texture = Texture;
-                EffectHandle.EmissiveColor = Color.ToVector3() * SceneManager.GameLight.Brightness;
-
-                EffectHandle.Alpha = Alpha;
-
-                EffectHandle.SetDefaultGameLighting_IngameEntities(LightPower);
-
-                // TankGame.SpriteRenderer.End();
-                // TankGame.SpriteRenderer.Begin(SpriteSortMode.FrontToBack, HasAdditiveBlending ? BlendState.Additive : BlendState.NonPremultiplied, SamplerState.PointWrap, DepthStencilState.DepthRead, RenderGlobals.DefaultRasterizer, EffectHandle); 
+                // TODO: not sure how to use this without setting EffectHandle.EmissiveColor (which doesn't work for batched particles)
+                var emissiveColor = Color.ToVector3() * SceneManager.GameLight.Brightness;
+                EffectHandle.EmissiveColor = emissiveColor;
+                // EffectHandle.Alpha = Alpha;
+                // EffectHandle.Alpha = 1;
+                
                 if (!IsText)
                 {
-                    // TankGame.SpriteRenderer.Draw(Texture, Vector2.Zero, TextureCrop, Color * Alpha, Rotation2D, Origin2D != default ? Origin2D : Texture.Size() / 2, /*TextureScale*/ Scale.X, default, Layer);
                     var origin = Origin2D != default ? Origin2D : Texture.Size() / 2;
-                    TankGame.SpriteRenderer3D.Draw(Texture,
-                        TextureCrop,
-                        Color * Alpha,
-                        Matrix.CreateTranslation(new Vector3(-origin, 0)) * Matrix.CreateScale(Scale.X) * world,
-                        default);
+                    //var c = new Color(Color, Alpha);
+                    // var c = Color * Alpha;
+                    var c = new Color(255, 0, 0, 255);
+                    if (Alpha < 1)
+                    {
+                        DoNothing(); // set breakpoint here
+                    }
+
+                    // TankGame.SpriteRenderer.Draw(Texture, Vector2.Zero, TextureCrop, Color.White, Rotation2D, Origin2D != default ? Origin2D : Texture.Size() / 2, /*TextureScale*/ Scale.X, default, Layer);
+                    EffectHandle.World = world;
+                    TankGame.SpriteRenderer.Draw(Texture, Vector2.Zero, TextureCrop, c, Rotation2D, Origin2D != default ? Origin2D : Texture.Size() / 2, /*TextureScale*/ Scale.X, default, Layer);
+                    // TankGame.SpriteRenderer3D.Draw(Texture,
+                    //     TextureCrop,
+                    //     c,
+                    //     Matrix.CreateTranslation(new Vector3(-origin, 0)) * Matrix.CreateRotationZ(Rotation2D) * Matrix.CreateScale(Scale.X) * world,
+                    //     default);
                 }
                 else
                 {
                     var worldPos = Vector2.Transform(Vector2.Zero, world);
-                    TankGame.SpriteRenderer.DrawString(FontGlobals.RebirthFont, Text, worldPos, Color * Alpha, new Vector2(Scale.X, Scale.Y), Rotation2D, Origin2D, Layer);
+                    TankGame.SpriteRenderer.DrawString(FontGlobals.RebirthFont, Text, worldPos, new Color(Color, Alpha), new Vector2(Scale.X, Scale.Y), Rotation2D, Origin2D, Layer);
                 }
-
-                // TankGame.SpriteRenderer.End();
-                // TankGame.SpriteRenderer.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
             }
         }
         else

@@ -133,8 +133,15 @@ public class SpriteBatch3D
         item.VertexBR.Color = color;
         item.VertexBR.TextureCoordinate = texCoordBR;
 
+        if (item.VertexTL.Color.A < 255)
+        {
+            DoNothing();
+        }
+        
         FlushIfNeeded(drawState);
     }
+    
+    public void DoNothing() {}
     
     private void FlushIfNeeded(SpriteBatch3DDrawState drawState)
     {

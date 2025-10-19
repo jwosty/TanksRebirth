@@ -58,6 +58,7 @@ public class ParticleManager
         Particle.EffectHandle.View = SystemView;
         Particle.EffectHandle.Projection = SystemProjection;
         Particle.EffectHandle.FogEnabled = false;
+        Particle.EffectHandle.SetDefaultGameLighting_IngameEntities(0f);
 
         RenderParticleCoreLoop(renderInReverseOrder, false);
         RenderParticleCoreLoop(renderInReverseOrder, true);
@@ -70,6 +71,7 @@ public class ParticleManager
     {
         // TankGame.SpriteRenderer.End();
         // TankGame.SpriteRenderer.Begin(SpriteSortMode.FrontToBack, additiveBlendPass ? BlendState.Additive : BlendState.NonPremultiplied, SamplerState.PointWrap, DepthStencilState.DepthRead, RenderGlobals.DefaultRasterizer, Particle.EffectHandle);
+        SbBegin(RenderMode.SpriteBatch3D);
         if (renderInReverseOrder) {
             for (int i = CurrentParticles.Count - 1; i >= 0; i--)
             {
@@ -82,36 +84,51 @@ public class ParticleManager
                 RenderParticle(CurrentParticles[i]);
             }
         }
+        SbEnd(RenderMode.SpriteBatch3D);
         // TankGame.SpriteRenderer.End();
         // TankGame.SpriteRenderer.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
 
         void SbBegin(RenderMode renderMode)
         {
+            var nonPremultiplied = new BlendState
+            {
+                ColorSourceBlend = Blend.SourceAlpha,
+                ColorDestinationBlend = Blend.InverseSourceAlpha,
+                AlphaSourceBlend = Blend.One,
+                AlphaDestinationBlend = Blend.InverseSourceAlpha,
+            };
+            var np = BlendState.NonPremultiplied;
             switch (renderMode)
             {
                 case RenderMode.SpriteBatch3D:
-                    TankGame.SpriteRenderer3D.End();
-                    TankGame.SpriteRenderer3D.Begin(SpriteSortMode.Deferred, additiveBlendPass ? BlendState.Additive : BlendState.NonPremultiplied, SamplerState.PointWrap, DepthStencilState.DepthRead, RenderGlobals.DefaultRasterizer, Particle.EffectHandle);
-                    break;
+                    // TankGame.SpriteRenderer3D.End();
+                    // // TankGame.SpriteRenderer3D.Begin(SpriteSortMode.Deferred, additiveBlendPass ? BlendState.Additive : BlendState.NonPremultiplied, SamplerState.PointWrap, DepthStencilState.DepthRead, RenderGlobals.DefaultRasterizer, Particle.EffectHandle);
+                    // TankGame.SpriteRenderer3D.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointWrap, DepthStencilState.DepthRead, RenderGlobals.DefaultRasterizer, Particle.EffectHandle);
+                    // break;
                 case RenderMode.SpriteBatch:
                 default:
                     TankGame.SpriteRenderer.End();
-                    TankGame.SpriteRenderer.Begin(SpriteSortMode.Deferred, additiveBlendPass ? BlendState.Additive : BlendState.NonPremultiplied, SamplerState.PointWrap, DepthStencilState.DepthRead, RenderGlobals.DefaultRasterizer, Particle.EffectHandle);
+                    // TankGame.SpriteRenderer.Begin(SpriteSortMode.Deferred, additiveBlendPass ? BlendState.Additive : BlendState.NonPremultiplied, SamplerState.PointWrap, DepthStencilState.DepthRead, RenderGlobals.DefaultRasterizer, Particle.EffectHandle);
+                    TankGame.SpriteRenderer.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, SamplerState.PointWrap, DepthStencilState.DepthRead, RenderGlobals.DefaultRasterizer, Particle.EffectHandle);
                     break;
             }
         }
 
         void SbEnd(RenderMode renderMode)
         {
+            Particle.EffectHandle.LightingEnabled = false;
+            Particle.EffectHandle.Alpha = 1f;
+            Particle.EffectHandle.DiffuseColor = new Vector3(0f,0f,0f);
             switch (renderMode)
             {
                 case RenderMode.SpriteBatch3D:
-                    TankGame.SpriteRenderer3D.End();
-                    TankGame.SpriteRenderer3D.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
-                    break;
+                    // TankGame.SpriteRenderer3D.End();
+                    // TankGame.SpriteRenderer3D.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+                    // break;
                 case RenderMode.SpriteBatch:
                 default:
                     TankGame.SpriteRenderer.End();
+                    var gd = TankGame.Instance.Graphics.GraphicsDevice;
                     TankGame.SpriteRenderer.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
                     break;
             }
@@ -121,8 +138,10 @@ public class ParticleManager
         {
             if (p is not null && p.HasAdditiveBlending == additiveBlendPass)
             {
+                // if (p.RenderMode == RenderMode.SpriteBatch) 
                 SbBegin(p.RenderMode);
                 p.Render();
+                // if (p.RenderMode == RenderMode.SpriteBatch) 
                 SbEnd(p.RenderMode);
             }
         }
