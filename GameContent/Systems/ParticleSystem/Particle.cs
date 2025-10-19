@@ -218,7 +218,12 @@ public class Particle
                 if (!IsText)
                 {
                     // TankGame.SpriteRenderer.Draw(Texture, Vector2.Zero, TextureCrop, Color * Alpha, Rotation2D, Origin2D != default ? Origin2D : Texture.Size() / 2, /*TextureScale*/ Scale.X, default, Layer);
-                    TankGame.SpriteRenderer3D.Draw(Texture, TextureCrop, Color * Alpha, world, default);
+                    var origin = Origin2D != default ? Origin2D : Texture.Size() / 2;
+                    TankGame.SpriteRenderer3D.Draw(Texture,
+                        TextureCrop,
+                        Color * Alpha,
+                        Matrix.CreateTranslation(new Vector3(-origin, 0)) * Matrix.CreateScale(Scale.X) * world,
+                        default);
                 }
                 else
                 {
@@ -237,7 +242,7 @@ public class Particle
             // TankGame.SpriteRenderer.Begin(SpriteSortMode.FrontToBack, HasAdditiveBlending ? BlendState.Additive : BlendState.NonPremultiplied, rasterizerState: RenderGlobals.DefaultRasterizer);
             if (!IsText)
             {
-                Console.Error.WriteLine("CODE PATH NOT IMPLEMENTED");
+                Console.Error.WriteLine("BRANCH NOT IMPLEMENTED");
                 // TankGame.SpriteRenderer.Draw(Texture, ToScreenSpace ? 
                 //     MatrixUtils.ConvertWorldToScreen(Vector3.Zero, Matrix.CreateTranslation(Position), System.SystemView, System.SystemProjection) : 
                 //     new Vector2(Position.X, Position.Y), TextureCrop, Color * Alpha, Rotation2D, Origin2D != default ? Origin2D : Texture.Size() / 2, TextureScale, default, Layer);
