@@ -86,7 +86,9 @@ public class TankGame : Game {
     public static PerspectiveCamera PerspectiveCamera;
     /// <summary>The index/vertex buffer used to render to a framebuffer.</summary>
     public static SpriteBatch SpriteRenderer;
-
+    /// <summary>A shared custom SpriteBatch-like renderer which is better suited for 3D rendering operations</summary>
+    public static SpriteBatch3D SpriteRenderer3D;
+    
     public static AutoUpdater AutoUpdater;
     public static AchievementPopupHandler VanillaAchievementPopupHandler;
 
@@ -156,7 +158,7 @@ public class TankGame : Game {
             HardwareModeSwitch = false,
             IsFullScreen = false,
         };
-
+        
         Content.RootDirectory = "Content";
         Instance = this;
         Window.AllowUserResizing = true;
@@ -204,6 +206,7 @@ public class TankGame : Game {
             GameCamera = new OrthographicCamera(0, WindowUtils.WindowWidth, WindowUtils.WindowHeight, 0f, 0.01f, 2000f);
 
             SpriteRenderer = new(GraphicsDevice);
+            SpriteRenderer3D = new(GraphicsDevice);
 
             Graphics.PreferMultiSampling = true;
 
@@ -747,7 +750,7 @@ public class TankGame : Game {
             });
     }
     public static void Quit() => Instance.Exit();
-    public void PrepareGameBuffers(SpriteBatch spriteBatch) {
+    public void PrepareGameBuffers(SpriteBatch spriteBatch, SpriteBatch3D spriteBatch3D) {
         // idea: have 3d resolution parameter to save performance (which also scales this down
         if (GameFrameBuffer == null || GameFrameBuffer.IsDisposed || GameFrameBuffer.Size() != WindowUtils.WindowBounds) {
             GameFrameBuffer?.Dispose();
@@ -762,6 +765,7 @@ public class TankGame : Game {
         GraphicsDevice.Clear(RenderGlobals.BackBufferColor);
 
         spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, rasterizerState: RenderGlobals.DefaultRasterizer);
+        spriteBatch3D.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, rasterizerState: RenderGlobals.DefaultRasterizer);
 
         // TankFootprint.PrepareRT(GraphicsDevice);
 
@@ -773,7 +777,8 @@ public class TankGame : Game {
         CosmeticsUI.RenderCrates();
         GraphicsDevice.SamplerStates[0] = RenderGlobals.ClampingSampler;
         GameHandler.RenderAll();
-
+        
+        spriteBatch3D.End();
         spriteBatch.End();
         // stop drawing the regular game scene
         GraphicsDevice.SetRenderTarget(null);
@@ -876,7 +881,7 @@ public class TankGame : Game {
     }
     public void PrepareAllRTs() {
         // switch to RT, begin SB, do drawing, end SB, SetRenderTarget(null), begin SB again, draw RT, end SB
-        PrepareGameBuffers(SpriteRenderer);
+        PrepareGameBuffers(SpriteRenderer, SpriteRenderer3D);
         MainMenuUI.PrepareTextBuffers(GraphicsDevice, SpriteRenderer);
 
         IntermissionSystem.PrepareBuffers(GraphicsDevice, SpriteRenderer);
