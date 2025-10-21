@@ -207,46 +207,46 @@ public class Particle
             if (Model is null) {
                 // EffectHandle.World = world;
                 // EffectHandle.Texture = Texture;
-                EffectHandle.EmissiveColor = Color.ToVector3() * SceneManager.GameLight.Brightness;
+                // EffectHandle.EmissiveColor = Color.ToVector3() * SceneManager.GameLight.Brightness;
 
-                EffectHandle.Alpha = Alpha;
+                // EffectHandle.Alpha = Alpha;
 
                 EffectHandle.SetDefaultGameLighting_IngameEntities(LightPower);
 
-                // TankGame.SpriteRenderer.End();
-                // TankGame.SpriteRenderer.Begin(SpriteSortMode.FrontToBack, HasAdditiveBlending ? BlendState.Additive : BlendState.NonPremultiplied, SamplerState.PointWrap, DepthStencilState.DepthRead, RenderGlobals.DefaultRasterizer, EffectHandle); 
                 if (!IsText)
                 {
-                    // TankGame.SpriteRenderer.Draw(Texture, Vector2.Zero, TextureCrop, Color * Alpha, Rotation2D, Origin2D != default ? Origin2D : Texture.Size() / 2, /*TextureScale*/ Scale.X, default, Layer);
                     var origin = Origin2D != default ? Origin2D : Texture.Size() / 2;
                     TankGame.SpriteRenderer3D.Draw(Texture,
                         TextureCrop,
-                        Color * Alpha,
+                        new Color(Color, Alpha),
                         Matrix.CreateTranslation(new Vector3(-origin, 0)) * Matrix.CreateScale(Scale.X) * world,
                         default);
                 }
                 else
                 {
                     var worldPos = Vector2.Transform(Vector2.Zero, world);
-                    TankGame.SpriteRenderer.DrawString(FontGlobals.RebirthFont, Text, worldPos, Color * Alpha, new Vector2(Scale.X, Scale.Y), Rotation2D, Origin2D, Layer);
+                    TankGame.SpriteRenderer.DrawString(FontGlobals.RebirthFont, Text, worldPos, new Color(Color, Alpha), new Vector2(Scale.X, Scale.Y), Rotation2D, Origin2D, Layer);
                 }
-
-                // TankGame.SpriteRenderer.End();
-                // TankGame.SpriteRenderer.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
             }
         }
         else
         {
-            // throw new NotImplementedException();
-            // TankGame.SpriteRenderer.End();
-            // TankGame.SpriteRenderer.Begin(SpriteSortMode.FrontToBack, HasAdditiveBlending ? BlendState.Additive : BlendState.NonPremultiplied, rasterizerState: RenderGlobals.DefaultRasterizer);
             if (!IsText)
             {
-                Console.Error.WriteLine("BRANCH NOT IMPLEMENTED");
                 // TankGame.SpriteRenderer.Draw(Texture, ToScreenSpace ? 
                 //     MatrixUtils.ConvertWorldToScreen(Vector3.Zero, Matrix.CreateTranslation(Position), System.SystemView, System.SystemProjection) : 
                 //     new Vector2(Position.X, Position.Y), TextureCrop, Color * Alpha, Rotation2D, Origin2D != default ? Origin2D : Texture.Size() / 2, TextureScale, default, Layer);
-                
+                var screenPosition = ToScreenSpace
+                    ? MatrixUtils.ConvertWorldToScreen(Vector3.Zero, Matrix.CreateTranslation(Position),
+                        System.SystemView, System.SystemProjection)
+                    : new Vector2(Position.X, Position.Y);
+                var worldMatrix = Matrix.CreateTranslation(new Vector3(screenPosition, Layer));
+                var overallMatrix = 
+                    Matrix.CreateTranslation(new Vector3(Origin2D != default ? Origin2D : Texture.Size() / 2, 0)) 
+                    * Matrix.CreateRotationZ(Rotation2D)
+                    * Matrix.CreateScale(Scale.X)
+                    * worldMatrix;
+                TankGame.SpriteRenderer3D.Draw(Texture, TextureCrop, Color * Alpha, overallMatrix, default);
             }
             else
             {
@@ -254,8 +254,6 @@ public class Particle
                     MatrixUtils.ConvertWorldToScreen(Vector3.Zero, Matrix.CreateTranslation(Position), System.SystemView, System.SystemProjection) : 
                     new Vector2(Position.X, Position.Y), Color * Alpha, TextureScale, Rotation2D, Origin2D, Layer);
             }
-            // TankGame.SpriteRenderer.End();
-            // TankGame.SpriteRenderer.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         }
         UniqueDraw?.Invoke(this);
     }

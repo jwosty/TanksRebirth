@@ -68,8 +68,7 @@ public class ParticleManager
 
     private void RenderParticleCoreLoop(bool renderInReverseOrder, bool additiveBlendPass)
     {
-        // TankGame.SpriteRenderer.End();
-        // TankGame.SpriteRenderer.Begin(SpriteSortMode.FrontToBack, additiveBlendPass ? BlendState.Additive : BlendState.NonPremultiplied, SamplerState.PointWrap, DepthStencilState.DepthRead, RenderGlobals.DefaultRasterizer, Particle.EffectHandle);
+        SbBegin(RenderMode.SpriteBatch3D);
         if (renderInReverseOrder) {
             for (int i = CurrentParticles.Count - 1; i >= 0; i--)
             {
@@ -82,8 +81,7 @@ public class ParticleManager
                 RenderParticle(CurrentParticles[i]);
             }
         }
-        // TankGame.SpriteRenderer.End();
-        // TankGame.SpriteRenderer.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+        SbEnd(RenderMode.SpriteBatch3D);
 
         void SbBegin(RenderMode renderMode)
         {
@@ -121,9 +119,9 @@ public class ParticleManager
         {
             if (p is not null && p.HasAdditiveBlending == additiveBlendPass)
             {
-                SbBegin(p.RenderMode);
+                SbBegin(RenderMode.SpriteBatch);
                 p.Render();
-                SbEnd(p.RenderMode);
+                SbEnd(RenderMode.SpriteBatch);
             }
         }
     }
